@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RC AeroLab v2.1</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial}
+header{background:#1c1c1c;padding:12px 18px;border-bottom:1px solid #333;display:flex;align-items:center}
+h1{margin:0;font-size:24px}
+nav{margin-left:25px;position:relative}
+.dropbtn{background:#222;color:#fff;border:1px solid #444;padding:8px 14px;cursor:pointer}
+.dropdown{display:none;position:absolute;top:40px;left:0;background:#222;border:1px solid #444;min-width:240px}
+.dropdown button{display:block;width:100%;padding:10px;border:none;background:none;color:#fff;text-align:left;cursor:pointer}
+.dropdown button:hover{background:#333}
+nav:hover .dropdown{display:block}
+main{max-width:900px;margin:auto;padding:20px}
+.panel{display:none}
+.panel.active{display:block}
+input,select,button{background:#222;color:#fff;border:1px solid #444;padding:8px;margin:3px}
+.result{margin-top:15px;background:#1a1a1a;padding:15px;white-space:pre-wrap;line-height:1.45}
+</style>
+</head>
+<body>
+<header>
+<h1>RC AeroLab</h1>
+<nav>
+<button class="dropbtn">Tools ▼</button>
+<div class="dropdown">
+<button onclick="show('analyzer')">Aircraft Analyzer</button>
+<button onclick="show('battery')">Battery Calculator</button>
+<button onclick="show('wing')">Wing Designer</button>
+</div>
+</nav>
+</header>
+
+<main>
+
+<section id="analyzer" class="panel active">
+<h2>Aircraft Analyzer</h2>
+<input id="w" placeholder="Weight (g)">
+<input id="a" placeholder="Wing Area (dm²)">
+<input id="t" placeholder="Static Thrust (g)">
+<button onclick="analyze()">Analyze</button>
+<div id="ana" class="result"></div>
+</section>
+
+<section id="battery" class="panel">
+<h2>Battery Calculator</h2>
+<input id="cap" placeholder="Capacity (mAh)">
+<input id="cells" placeholder="Battery Cells (3)">
+<input id="curr" placeholder="Average Current (A)">
+<button onclick="battery()">Calculate</button>
+<div id="bat" class="result"></div>
+</section>
+
+<section id="wing" class="panel">
+<h2>Wing Designer</h2>
+<input id="span" placeholder="Span (mm)">
+<input id="root" placeholder="Root Chord (mm)">
+<input id="tip" placeholder="Tip Chord (mm)">
+<button onclick="wing()">Calculate</button>
+<div id="wingOut" class="result"></div>
+</section>
+
+</main>
+
+<script>
+const g=id=>+document.getElementById(id).value||0;
+function show(id){
+ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+function analyze(){
+ let W=g("w"),A=g("a"),T=g("t");
+ if(!W||!A){ana.innerText="Please enter weight and wing area.";return;}
+ let wl=W/A*0.3277, tw=T/W;
+ let txt="Aircraft Analysis\n";
+ txt+="════════════════════\n\n";
+ txt+="Wing Loading: "+wl.toFixed(1)+" oz/ft²\n";
+ txt+=(wl<12?"Light loading for gentle handling and slow landings.":"Moderate to high loading for faster flight.")+"\n\n";
+ txt+="Thrust-to-Weight: "+tw.toFixed(2)+"\n";
+ txt+=(tw>1?"Powerful setup capable of strong vertical performance.":tw>.7?"Well suited for sport flying.":"Trainer-style power with gentle climbs.");
+ ana.innerText=txt;
+}
+function battery(){
+ let cap=g("cap"),cells=g("cells"),curr=g("curr");
+ if(!cap||!cells||!curr){bat.innerText="Enter capacity, battery cells and average current.";return;}
+ let hours=(cap/1000)/curr;
+ let mins=hours*60;
+ let volts=cells*3.7;
+ let energy=(cap/1000)*volts;
+ let safe=mins*0.8;
+ bat.innerText=
+"Battery Analysis\n════════════════════\n\n"+
+"Nominal Voltage: "+volts.toFixed(1)+" V\n"+
+"Stored Energy: "+energy.toFixed(1)+" Wh\n"+
+"Estimated Flight Time: "+mins.toFixed(1)+" minutes\n"+
+"Recommended Timer (80%): "+safe.toFixed(1)+" minutes\n\n"+
+"Using roughly 80% of the battery capacity helps extend LiPo life and provides a reserve for go-arounds or unexpected wind.";
+}
+function wing(){
+ let s=g("span"),r=g("root"),t=g("tip");
+ if(!s||!r||!t){wingOut.innerText="Enter span, root chord and tip chord.";return;}
+ let area=((r+t)/2*s)/1000000;
+ let spanm=s/1000;
+ let ar=(spanm*spanm)/area;
+ let taper=t/r;
+ wingOut.innerText=
+"Wing Geometry\n════════════════════\n\n"+
+"Wing Area: "+area.toFixed(3)+" m²\n"+
+"Aspect Ratio: "+ar.toFixed(2)+"\n"+
+"Taper Ratio: "+taper.toFixed(2)+"\n\n"+
+(ar>8?
+"A high aspect ratio generally improves glide performance and efficiency.":
+ar>5?
+"A balanced aspect ratio suitable for many sport aircraft.":
+"A lower aspect ratio favors maneuverability and compact designs.");
+}
+</script>
+</body>
+</html>
